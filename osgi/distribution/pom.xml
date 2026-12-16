@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.healthtracker.osgi</groupId>
+        <artifactId>healthtracker-osgi</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- Not a bundle. It copies into ../run:
+           bin/felix.jar  = the Apache Felix framework
+           bundle/*.jar   = the Gogo shell + our bundles (Felix starts everything in this folder) -->
+    <artifactId>distribution</artifactId>
+    <packaging>pom</packaging>
+
+    <dependencies>
+        <!-- Shared core bundles -->
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-impl</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-shell</artifactId><version>${project.version}</version></dependency>
+        <!-- Each module adds its bundles here too -->
+        <!-- Gogo shell: the "g!" command line -->
+        <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.runtime</artifactId><version>1.1.6</version></dependency>
+        <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.shell</artifactId><version>1.1.4</version></dependency>
+        <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.command</artifactId><version>1.1.2</version></dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-bundles</id>
+                        <phase>package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.basedir}/../run/bundle</outputDirectory>
+                            <excludeTransitive>true</excludeTransitive>
+                            <stripVersion>true</stripVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copy-felix</id>
+                        <phase>package</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.apache.felix</groupId>
+                                    <artifactId>org.apache.felix.main</artifactId>
+                                    <version>${felix.version}</version>
+                                    <destFileName>felix.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                            <outputDirectory>${project.basedir}/../run/bin</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

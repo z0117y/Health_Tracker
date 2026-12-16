@@ -1,0 +1,5 @@
+# Build output (recreated by "mvn clean install")
+target/
+run/bin/
+run/bundle/
+run/felix-cache/
