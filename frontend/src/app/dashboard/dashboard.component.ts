@@ -29,6 +29,10 @@ import { HealthRecord } from '../core/models/health.model';
             <i class="fas fa-history"></i>
             <span>History</span>
           </button>
+          <button (click)="router.navigate(['/nutrition'])" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
+            <i class="fas fa-apple-alt"></i>
+            <span>Nutrition</span>
+          </button>
         </nav>
       </aside>
 
@@ -407,7 +411,7 @@ export class DashboardComponent implements OnInit {
   currentDate = new Date();
 
   constructor(
-      private router: Router,
+      public router: Router,
       private healthService: HealthService
   ) {
   }
