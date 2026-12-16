@@ -44,3 +44,36 @@ Data is kept in memory, so it resets each time Felix starts.
 4. Give your Gogo commands their own scope, e.g. `nutri:`, so names never clash.
 
 Module 1 (users) can add fields to `User` and methods to `UserService` here.
+
+## Module 4: Nutrition
+
+| Bundle | What it holds |
+|---|---|
+| `nutrition-api` | Food, DietProfile, MealLog... and `NutritionService`, `NutritionCalculatorService`, `AllergenCheckerService`. |
+| `nutrition-impl` | The calculator, allergen checker and meal plan rules (copied from the Spring Boot `nutrition/logic` package) and `NutritionServiceImpl`, with the same 20 starter foods. |
+| `nutrition-shell` | `nutri:*` commands. Uses the shared `AuthService` to know who is logged in. |
+
+Demo (type `nutri:usage` for all commands):
+
+```
+ht:register Ali Tan ali@test.com pass123 pass123
+ht:register Siti Lim siti@test.com pass123 pass123
+ht:login ali@test.com pass123
+nutri:foods rice
+nutri:scale 7 1.5
+nutri:setprofile HALAL PEANUT 2000 120 220 60
+nutri:log 5 1 BREAKFAST
+nutri:confirm
+nutri:log 7 1 LUNCH
+nutri:day
+nutri:plan
+nutri:summary
+ht:adminlogin admin@admin.com admin admin
+nutri:addfood "Nasi Kerabu" 1 plate 500 20 70 15 LUNCH FISH true false
+ht:setrole 3 COACH
+ht:login siti@test.com pass123
+nutri:summary 2
+```
+
+To show bundles changing while the app runs: `lb` to find the `nutrition-impl` number,
+`stop <number>`, then `nutri:foods` says the service is not available. `start <number>` brings it back.

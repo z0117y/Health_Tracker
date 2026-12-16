@@ -18,6 +18,10 @@
         <module>core-impl</module>
         <module>core-shell</module>
         <!-- Each module adds its own bundles below, e.g. nutrition-api, nutrition-impl -->
+        <!-- Module 4: Nutrition -->
+        <module>nutrition-api</module>
+        <module>nutrition-impl</module>
+        <module>nutrition-shell</module>
         <!-- Copies Felix and all bundles into the run folder. Keep this last. -->
         <module>distribution</module>
     </modules>
