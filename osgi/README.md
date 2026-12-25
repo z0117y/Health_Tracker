@@ -7,9 +7,9 @@ This folder holds the **shared core** (users and login) that every module builds
 
 | Bundle | What it holds |
 |---|---|
-| `core-api` | `User`, `Roles` (USER, COACH, ADMIN) and the service interfaces `UserService` and `AuthService`. Exported so every module can use them. |
-| `core-impl` | Stores users in memory, hashes passwords, registers both services. Same rules as the Spring Boot app, and the same default admin: `admin@admin.com` / `admin`, admin code `admin`. |
-| `core-shell` | `ht:*` commands in the Felix Gogo shell: register, login, logout, users... |
+| `core-api` | `User`, `Roles` (USER, COACH, ADMIN) and the service interfaces `UserService`, `AuthService` and `AuditService`. Exported so every module can use them. |
+| `core-impl` | Stores users in memory, hashes passwords, registers the three services. Same rules as the Spring Boot app, and the same default admin: `admin@admin.com` / `admin`, admin code `admin`. |
+| `core-shell` | `ht:*` commands in the Felix Gogo shell: register, login, logout, forgot, resetpass, users, setrole, assign, suspend, audit... |
 | `distribution` | Not a bundle. Copies Felix and every bundle into the `run` folder. |
 
 ## How to run (Windows PowerShell)
@@ -38,12 +38,48 @@ Data is kept in memory, so it resets each time Felix starts.
    ```java
    User me = auth.requireLogin();                    // throws if nobody is logged in
    auth.requireRole(Roles.COACH, Roles.ADMIN);      // throws if the role is wrong
+   auth.requireAccessTo(memberId);                   // the member, their assigned coach, or an admin
    ```
    Get `AuthService` from the OSGi service registry, for example with a `ServiceTracker`
    (see `core-shell/.../Activator.java`).
 4. Give your Gogo commands their own scope, e.g. `nutri:`, so names never clash.
 
-Module 1 (users) can add fields to `User` and methods to `UserService` here.
+## Module 1: User Profile, Biometrics & Access Control
+
+Accounts, password reset, coach assignment and the audit log are in the shared core above.
+The body profile has its own bundles:
+
+| Bundle | What it holds |
+|---|---|
+| `profile-api` | `Biometrics`, `Measurement`, `ProfileOverview`... and the services `ProfileService` and `BodyCalculatorService` (BMI, BMR, TDEE). |
+| `profile-impl` | The body formulas (copied from the Spring Boot `profile/logic` package) and `ProfileServiceImpl`. |
+| `profile-shell` | `profile:*` commands. |
+
+Users are never deleted. An admin suspends them, and they cannot log in until they are reactivated.
+
+Demo (type `ht:usage` and `profile:usage` for all commands):
+
+```
+ht:register Aisyah Rahman aisyah@test.com pass123 pass123
+ht:register Daniel Wong daniel@test.com pass123 pass123
+ht:login aisyah@test.com pass123
+profile:setbio 160 68 2002-03-14 FEMALE LIGHT
+profile:measure 2026-10-30 72.4 88 33
+profile:history
+ht:adminlogin admin@admin.com admin admin
+ht:setrole 3 COACH
+ht:assign 2 3
+ht:login daniel@test.com pass123
+profile:overview
+profile:member 2
+ht:forgot aisyah@test.com
+ht:resetpass aisyah@test.com <code from the console> newpass1 newpass1
+ht:adminlogin admin@admin.com admin admin
+ht:suspend 2
+ht:login aisyah@test.com newpass1
+ht:adminlogin admin@admin.com admin admin
+ht:audit aisyah
+```
 
 ## Module 4: Nutrition
 
@@ -71,6 +107,7 @@ nutri:summary
 ht:adminlogin admin@admin.com admin admin
 nutri:addfood "Nasi Kerabu" 1 plate 500 20 70 15 LUNCH FISH true false
 ht:setrole 3 COACH
+ht:assign 2 3
 ht:login siti@test.com pass123
 nutri:summary 2
 ```

@@ -21,6 +21,10 @@
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-impl</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-shell</artifactId><version>${project.version}</version></dependency>
         <!-- Each module adds its bundles here too -->
+        <!-- Module 1: User Profile -->
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-impl</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-shell</artifactId><version>${project.version}</version></dependency>
         <!-- Module 4: Nutrition -->
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>nutrition-api</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>nutrition-impl</artifactId><version>${project.version}</version></dependency>

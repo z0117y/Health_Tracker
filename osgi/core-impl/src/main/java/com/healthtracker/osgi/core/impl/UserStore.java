@@ -41,8 +41,7 @@ public class UserStore {
         return passwordHashes.get(id);
     }
 
-    public void delete(long id) {
-        users.remove(id);
-        passwordHashes.remove(id);
+    public void setPasswordHash(long id, String passwordHash) {
+        passwordHashes.put(id, passwordHash);
     }
 }

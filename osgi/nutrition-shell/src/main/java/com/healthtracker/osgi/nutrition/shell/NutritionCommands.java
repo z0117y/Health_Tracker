@@ -218,6 +218,7 @@ public class NutritionCommands {
 
     public String summary(long memberId, String from, String to) {
         return run(() -> {
+            auth().requireAccessTo(memberId);   // self, the assigned coach, or an admin
             ComplianceSummary s = service().getSummary(me().getRole(), me().getId(), memberId, LocalDate.parse(from), LocalDate.parse(to));
             StringBuilder out = new StringBuilder("Member " + s.userId() + ", average per day over " + s.days()
                     + " days (" + s.from() + " to " + s.to() + ")\n");
@@ -234,11 +235,15 @@ public class NutritionCommands {
 
     // The logged-in user from the shared core login. Throws "Please log in first" if nobody is.
     private User me() {
+        return auth().requireLogin();
+    }
+
+    private AuthService auth() {
         AuthService auth = authTracker.getService();
         if (auth == null) {
             throw new IllegalStateException("AuthService is not available. Is core-impl started?");
         }
-        return auth.requireLogin();
+        return auth;
     }
 
     private NutritionService service() {
