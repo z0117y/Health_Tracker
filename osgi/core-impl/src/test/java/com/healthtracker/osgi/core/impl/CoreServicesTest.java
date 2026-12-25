@@ -82,6 +82,12 @@ class CoreServicesTest {
 
     @Test
     void onlyAdminCanManageUsers() {
+        // The normal login does not ask for the admin code, so it refuses an admin
+        var error = assertThrows(SecurityException.class, () -> auth.login("admin@admin.com", "admin"));
+        assertEquals("Please use the admin login", error.getMessage());
+        assertTrue(auth.currentUser().isEmpty());
+        loginAdmin();
+        assertEquals("Admin used the normal login", audit.search("admin@admin.com", AuditAction.LOGIN_FAILED).get(0).detail());
         auth.login("ali@test.com", "pass123");
         assertThrows(SecurityException.class, () -> users.setRole(ali.getId(), "ADMIN"));
         assertThrows(SecurityException.class, () -> users.suspend(siti.getId()));

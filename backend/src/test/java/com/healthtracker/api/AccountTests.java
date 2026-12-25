@@ -62,6 +62,11 @@ class AccountTests extends ApiTest {
                 .andExpect(status().isUnauthorized());
         post("/api/auth/admin/login", null, Map.of("email", newUser("m"), "password", "pass123", "adminCode", "admin"))
                 .andExpect(status().isUnauthorized());
+        // The normal login does not ask for the code, so it refuses an admin
+        tryLogin("admin@admin.com", "admin").andExpect(status().isUnauthorized())
+                .andExpect(status().reason("Please use the admin login"));
+        get("/api/admin/audit?email=admin@admin.com&action=LOGIN_FAILED", adminToken()).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].detail").value("Admin used the normal login"));
     }
 
     @Test
