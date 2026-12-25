@@ -4,14 +4,15 @@ import java.time.LocalDateTime;
 
 // A user of Health Tracker. Same fields as the Spring Boot User entity, except the password:
 // that stays inside core-impl, so other bundles never see it.
-// Module 1 can add more fields here (e.g. age, height) when needed.
+// Body details (height, weight...) are in the profile-api bundle.
 public class User {
     private long id;
     private String email;
     private String firstName;
     private String lastName;
     private String role = Roles.MEMBER;
-    private String status = "active";
+    private String status = "active";   // active or suspended
+    private Long coachId;               // the coach assigned to this member (null = none)
     private LocalDateTime lastActive;
 
     public long getId() { return id; }
@@ -26,6 +27,10 @@ public class User {
     public void setRole(String role) { this.role = role; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public boolean isSuspended() { return "suspended".equals(status); }
+    public Long getCoachId() { return coachId; }
+    public void setCoachId(Long coachId) { this.coachId = coachId; }
+    public boolean isCoachedBy(User other) { return coachId != null && coachId == other.getId(); }
     public LocalDateTime getLastActive() { return lastActive; }
     public void setLastActive(LocalDateTime lastActive) { this.lastActive = lastActive; }
 
