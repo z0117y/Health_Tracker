@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.healthtracker.osgi</groupId>
+        <artifactId>healthtracker-osgi</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- Bundle 1: the shared contract for the daily health records of the original app. No logic. -->
+    <artifactId>health-api</artifactId>
+    <packaging>bundle</packaging>
+    <name>Health Tracker - Health API</name>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <Export-Package>com.healthtracker.osgi.health.api</Export-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

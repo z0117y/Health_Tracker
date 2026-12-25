@@ -17,6 +17,10 @@
         <module>core-api</module>
         <module>core-impl</module>
         <module>core-shell</module>
+        <!-- The original app: daily health records, dashboard and history -->
+        <module>health-api</module>
+        <module>health-impl</module>
+        <module>health-shell</module>
         <!-- Each module adds its own bundles below, e.g. nutrition-api, nutrition-impl -->
         <!-- Module 1: User Profile -->
         <module>profile-api</module>
