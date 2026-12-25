@@ -23,6 +23,16 @@ Get instant feedback on your health data:
 - Automatic chart updates as new records are added.  
 - Real-time insights into progress and areas for improvement.  
 
+### Accounts, Profile and Access Control (Module 1)  
+- **Roles**: Member, Coach and Admin. An admin assigns a coach to a member, and a coach sees only their own members.  
+- **Suspend and reactivate**: accounts are never deleted. A suspended user cannot log in.  
+- **Body profile**: BMI, BMR and TDEE are calculated from height, weight, age, gender and activity level.  
+- **Measurements**: weight, waist and body fat history with the weight change.  
+- **Forgot password**: a 6-digit code. The email is simulated: the code is printed in the backend console.  
+- **Audit log**: log-ins, password resets and admin changes.  
+
+Run the backend tests with `mvn test` in the `backend` folder (no database needed).  
+
 ## 🔧 Technology Stack  
 
 ### Frontend  

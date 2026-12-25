@@ -3,23 +3,29 @@ package com.healthtracker.api.service;
 import com.healthtracker.api.dto.LoginRequest;
 import com.healthtracker.api.dto.LoginResponse;
 import com.healthtracker.api.dto.RegisterRequest;
+import com.healthtracker.api.model.AuditAction;
 import com.healthtracker.api.model.User;
 import com.healthtracker.api.repository.UserRepository;
 import com.healthtracker.api.security.JwtTokenProvider;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
+// UC1.1 Register and Log In
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+    static final int MIN_PASSWORD_LENGTH = 6; // same as the register page
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final AuditService auditService;
 
     @PostConstruct
     public void init() {
@@ -35,47 +41,28 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadCredentialsException("Invalid credentials");
-        }
-
-        user.setLastActive(LocalDateTime.now());
-        userRepository.save(user);
-
-        String token = jwtTokenProvider.generateToken(user);
-        return new LoginResponse(token, user.getRole());
+        return logIn(checkPassword(request));
     }
 
     public LoginResponse adminLogin(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
-
-        if (!user.getRole().equals("ADMIN")) {
-            throw new BadCredentialsException("Not authorized");
+        User user = checkPassword(request);
+        if (!"ADMIN".equals(user.getRole())) {
+            throw loginFailed(request.getEmail(), "Not an admin", "Not authorized");
         }
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadCredentialsException("Invalid credentials");
-        }
-
         if (!"admin".equals(request.getAdminCode())) {
-            throw new BadCredentialsException("Invalid admin access code");
+            throw loginFailed(request.getEmail(), "Wrong admin access code", "Invalid admin access code");
         }
-
-        String token = jwtTokenProvider.generateToken(user);
-        return new LoginResponse(token, "ADMIN");
+        return logIn(user);
     }
 
     public User register(RegisterRequest request) {
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new BadCredentialsException("Passwords do not match");
+        if (isBlank(request.getFirstName()) || isBlank(request.getLastName()) || isBlank(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name and email are required");
         }
+        checkNewPassword(request.getPassword(), request.getConfirmPassword());
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new BadCredentialsException("Email already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
         User user = new User();
@@ -86,7 +73,49 @@ public class AuthService {
         user.setRole("USER");
         user.setStatus("active");
         user.setLastActive(LocalDateTime.now());
+        userRepository.save(user);
 
-        return userRepository.save(user);
+        auditService.record(AuditAction.REGISTER, user.getEmail(), user.getEmail(), "New member");
+        return user;
     }
-} 
+
+    static void checkNewPassword(String password, String confirmPassword) {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
+        }
+        if (!password.equals(confirmPassword)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
+        }
+    }
+
+    private User checkPassword(LoginRequest request) {
+        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
+        if (user == null || request.getPassword() == null
+                || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw loginFailed(request.getEmail(), "Wrong email or password", "Invalid email or password");
+        }
+        return user;
+    }
+
+    private LoginResponse logIn(User user) {
+        // Checked after the password, so a stranger cannot find out that an account is suspended
+        if (user.isSuspended()) {
+            auditService.record(AuditAction.LOGIN_BLOCKED, user.getEmail(), user.getEmail(), "Account is suspended");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is suspended. Please contact an admin.");
+        }
+        user.setLastActive(LocalDateTime.now());
+        userRepository.save(user);
+        auditService.record(AuditAction.LOGIN, user.getEmail(), user.getEmail(), "Logged in as " + user.getRole());
+        return new LoginResponse(jwtTokenProvider.generateToken(user), user.getRole());
+    }
+
+    private ResponseStatusException loginFailed(String email, String detail, String message) {
+        auditService.record(AuditAction.LOGIN_FAILED, email, email, detail);
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, message);
+    }
+
+    private boolean isBlank(String text) {
+        return text == null || text.isBlank();
+    }
+}

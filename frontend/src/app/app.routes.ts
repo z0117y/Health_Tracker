@@ -4,7 +4,13 @@ import { RegisterComponent } from './auth/register/register.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { HistoryComponent } from './history/history.component';
 import { AdminComponent } from './admin/admin.component';
-import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
+import { ProfileLayoutComponent } from './profile/profile-layout.component';
+import { ProfileOverviewComponent } from './profile/profile-overview.component';
+import { MemberDetailComponent } from './profile/member-detail.component';
+import { BiometricsComponent } from './profile/biometrics.component';
+import { MeasurementsComponent } from './profile/measurements.component';
 import { NutritionLayoutComponent } from './nutrition/nutrition-layout.component';
 import { FoodCatalogueComponent } from './nutrition/food-catalogue.component';
 import { DietProfileComponent } from './nutrition/diet-profile.component';
@@ -16,9 +22,22 @@ export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'history', component: HistoryComponent, canActivate: [authGuard] },
-  { path: 'admin', component: AdminComponent, canActivate: [authGuard] },
+  { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
+  // Module 1: User Profile
+  {
+    path: 'profile',
+    component: ProfileLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', component: ProfileOverviewComponent, pathMatch: 'full' },
+      { path: 'members/:id', component: MemberDetailComponent },
+      { path: 'biometrics', component: BiometricsComponent },
+      { path: 'measurements', component: MeasurementsComponent }
+    ]
+  },
   // Module 4: Nutrition
   {
     path: 'nutrition',

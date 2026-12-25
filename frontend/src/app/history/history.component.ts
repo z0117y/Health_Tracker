@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../core/services/auth.service';
 import { HealthService } from '../core/services/health.service';
 import { HealthRecord } from '../core/models/health.model';
 import {Router} from "@angular/router";
@@ -211,7 +212,8 @@ export class HistoryComponent implements OnInit {
 
   constructor(
       private router: Router,
-      private healthService: HealthService
+      private healthService: HealthService,
+      private authService: AuthService
   ) {}
 
   ngOnInit() {
@@ -336,7 +338,7 @@ export class HistoryComponent implements OnInit {
 
 
   logout() {
-    // Implement logout logic
+    this.authService.logout();
     this.router.navigate(['/login']);
     this.isProfileDropdownOpen = false;
   }

@@ -8,5 +8,4 @@ import java.util.List;
 
 public interface HealthRecordRepository extends JpaRepository<HealthRecord, Long> {
     List<HealthRecord> findByUserOrderByDateDesc(User user);
-    void deleteByUser(User user);
 } 

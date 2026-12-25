@@ -12,4 +12,11 @@ export const authGuard = () => {
 
   router.navigate(['/login']);
   return false;
-}; 
+};
+
+// Admin pages. The backend checks the role too.
+export const adminGuard = () => {
+  const router = inject(Router);
+  return inject(AuthService).isAdmin() || router.parseUrl('/login');
+};
+ 

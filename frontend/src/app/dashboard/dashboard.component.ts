@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../core/services/auth.service';
 import { HealthService } from '../core/services/health.service';
 import { HealthRecord } from '../core/models/health.model';
 
@@ -32,6 +33,10 @@ import { HealthRecord } from '../core/models/health.model';
           <button (click)="router.navigate(['/nutrition'])" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
             <i class="fas fa-apple-alt"></i>
             <span>Nutrition</span>
+          </button>
+          <button (click)="viewProfile()" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
+            <i class="fas fa-user"></i>
+            <span>My Profile</span>
           </button>
         </nav>
       </aside>
@@ -412,7 +417,8 @@ export class DashboardComponent implements OnInit {
 
   constructor(
       public router: Router,
-      private healthService: HealthService
+      private healthService: HealthService,
+      private authService: AuthService
   ) {
   }
 
@@ -678,7 +684,7 @@ export class DashboardComponent implements OnInit {
   }
 
   logout() {
-    // Implement logout logic
+    this.authService.logout();
     this.router.navigate(['/login']);
     this.isProfileDropdownOpen = false;
   }
