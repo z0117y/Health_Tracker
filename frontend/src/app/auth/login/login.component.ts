@@ -95,7 +95,7 @@ import { LoginRequest, LoginResponse } from '../../core/models/auth.model';
                 <label class="block text-sm font-medium text-slate-700">
                   Password
                 </label>
-                <a href="#" class="text-sm text-indigo-600 hover:text-indigo-700 hover:underline">
+                <a routerLink="/forgot-password" class="text-sm text-indigo-600 hover:text-indigo-700 hover:underline">
                   Forgot password?
                 </a>
               </div>
@@ -246,19 +246,16 @@ export class LoginComponent {
       next: (response: LoginResponse) => {
         if (response.role === 'ADMIN') {
           this.router.navigate(['/admin']);
+        } else if (response.role === 'COACH') {
+          this.router.navigate(['/profile']);
         } else {
           this.router.navigate(['/dashboard']);
         }
       },
       error: (error) => {
         console.error('Login failed:', error);
-        if (error.status === 401) {
-          this.errorMessage = this.authType === 'admin'
-              ? 'Invalid admin credentials or access code'
-              : 'Invalid email or password';
-        } else {
-          this.errorMessage = 'Login failed. Please try again.';
-        }
+        // e.g. "Invalid email or password" or "Your account is suspended..."
+        this.errorMessage = error.error?.message || 'Login failed. Please try again.';
       }
     });
   }
