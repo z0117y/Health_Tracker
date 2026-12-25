@@ -42,7 +42,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User login(String email, String password) {
-        return logIn(checkPassword(email, password));
+        User user = checkPassword(email, password);
+        if (Roles.ADMIN.equals(user.getRole())) {
+            throw loginFailed(email, "Admin used the normal login", "Please use the admin login");
+        }
+        return logIn(user);
     }
 
     @Override

@@ -41,7 +41,11 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        return logIn(checkPassword(request));
+        User user = checkPassword(request);
+        if ("ADMIN".equals(user.getRole())) {
+            throw loginFailed(request.getEmail(), "Admin used the normal login", "Please use the admin login");
+        }
+        return logIn(user);
     }
 
     public LoginResponse adminLogin(LoginRequest request) {
