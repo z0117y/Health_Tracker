@@ -1,6 +1,9 @@
 package com.healthtracker.api.nutrition.logic;
 
-// One line of a generated meal plan (UC4.6).
-public record PlannedMeal(MealType mealType, Long foodId, String foodName,
-                          double servings, double calorieBudget, Macros macros) {
+import java.util.List;
+
+// One meal of a generated meal plan (UC4.6): one or two foods, with the meal's
+// calorie and protein budgets and the total of its foods.
+public record PlannedMeal(MealType mealType, List<PlannedItem> items,
+                          double calorieBudget, double proteinBudget, Macros macros) {
 }

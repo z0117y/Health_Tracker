@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NutritionService, errorText, today } from '../core/services/nutrition.service';
 import { AuthService } from '../core/services/auth.service';
-import { ComplianceSummary } from '../core/models/nutrition.model';
+import { ComplianceSummary, STATUS_LABEL } from '../core/models/nutrition.model';
 
 // UC4.7 View Macro Compliance and Gap Summary (Member, and Coach for a member)
 @Component({
@@ -23,7 +23,7 @@ import { ComplianceSummary } from '../core/models/nutrition.model';
     @if (message) { <div class="mb-4 p-3 rounded-lg bg-red-50 text-red-700">{{ message }}</div> }
 
     @if (summary) {
-      <p class="text-sm text-slate-600 mb-4">Average per day over {{ summary.days }} days ({{ summary.from }} to {{ summary.to }})</p>
+      <p class="text-sm text-slate-600 mb-4">Average per day over {{ summary.days }} {{ summary.days === 1 ? 'day' : 'days' }} ({{ summary.from }} to {{ summary.to }})</p>
       <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <table class="w-full text-sm">
           <thead class="bg-slate-50 text-slate-600 text-left">
@@ -39,8 +39,8 @@ import { ComplianceSummary } from '../core/models/nutrition.model';
                   <div class="h-2 bg-slate-100 rounded"><div class="h-2 rounded" [class]="barColor(g.status)" [style.width.%]="g.percent > 100 ? 100 : g.percent"></div></div>
                   <span class="text-xs text-slate-500">{{ g.percent }}%</span>
                 </td>
-                <td>{{ g.gap > 0 ? g.gap + ' to go' : (-g.gap) + ' over' }}</td>
-                <td><span class="px-2 py-1 rounded text-xs font-medium" [class]="badge(g.status)">{{ g.status }}</span></td>
+                <td>{{ g.gap > 0 ? g.gap + ' to go' : g.gap < 0 ? (-g.gap) + ' over' : 'On target' }}</td>
+                <td><span class="px-2 py-1 rounded text-xs font-medium" [class]="badge(g.status)">{{ label(g.status) }}</span></td>
               </tr>
             }
           </tbody>
@@ -70,6 +70,8 @@ export class NutritionSummaryComponent implements OnInit {
       error: err => this.message = errorText(err)
     });
   }
+
+  label(status: string) { return STATUS_LABEL[status]; }
 
   barColor(status: string) {
     return status === 'ON_TRACK' ? 'bg-emerald-500' : status === 'OVER' ? 'bg-red-500' : 'bg-amber-400';
