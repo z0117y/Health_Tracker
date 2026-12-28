@@ -47,6 +47,7 @@ import { errorText } from '../../core/services/nutrition.service';
               </label>
               <button type="submit" [disabled]="codeForm.invalid || busy" class="button">Change password</button>
               <button type="button" (click)="sendCode()" [disabled]="busy" class="w-full text-sm text-indigo-600 hover:underline">Send a new code</button>
+              <p class="text-sm text-slate-500">After 5 wrong tries, wait 10 minutes before you ask for a new code.</p>
             </form>
           } @else {
             <a routerLink="/login" class="button block text-center">Go to sign in</a>

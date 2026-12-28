@@ -1,5 +1,7 @@
 package com.healthtracker.api;
 
+import com.healthtracker.api.model.PasswordResetCode;
+import com.healthtracker.api.model.User;
 import com.healthtracker.api.repository.PasswordResetCodeRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -8,8 +10,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,6 +52,45 @@ class AccountTests extends ApiTest {
     }
 
     @Test
+    void capitalLettersInTheEmailDoNotMatter() throws Exception {
+        String email = newUser("Case");
+        String typed = email.toUpperCase();
+        register(typed, "pass123", "pass123").andExpect(status().isConflict());
+        register(" " + email + " ", "pass123", "pass123").andExpect(status().isConflict());
+
+        String token = read(tryLogin(typed, "pass123").andExpect(status().isOk())).get("token").asText();
+        get("/api/profile/overview", token).andExpect(status().isOk()).andExpect(jsonPath("$.user.email").value(email));
+
+        // The code goes to the address of the account, not to the one that was typed
+        String code = requestCode(typed, email);
+        reset(typed, code, "newpass1").andExpect(status().isNoContent());
+        tryLogin(email, "newpass1").andExpect(status().isOk());
+    }
+
+    // Older versions let Ali@ register next to ali@
+    @Test
+    void twoOldAccountsThatDifferInCapitalLettersBothWork() throws Exception {
+        String first = newUser("old");
+        User second = new User();
+        second.setEmail(first.toUpperCase());
+        second.setPassword(users.findByEmail(first).orElseThrow().getPassword());
+        users.save(second);
+
+        for (String email : new String[]{first, second.getEmail()}) {
+            get("/api/profile/overview", login(email)).andExpect(jsonPath("$.user.email").value(email));
+        }
+        reset(second.getEmail(), requestCode(second.getEmail()), "newpass1").andExpect(status().isNoContent());
+        tryLogin(second.getEmail(), "newpass1").andExpect(status().isOk());
+        login(first); // still pass123
+    }
+
+    @Test
+    void aMissingEmailIsAWrongLogin() throws Exception {
+        post("/api/auth/login", null, Map.of("password", "pass123")).andExpect(status().isUnauthorized());
+        post("/api/auth/forgot-password", null, Map.of()).andExpect(status().isNoContent());
+    }
+
+    @Test
     void loginUpdatesLastActiveAndRejectsAWrongPassword() throws Exception {
         String email = newUser("login");
         var before = users.findByEmail(email).orElseThrow().getLastActive();
@@ -79,8 +123,12 @@ class AccountTests extends ApiTest {
     // ---------- UC1.2 ----------
 
     private String requestCode(String email) throws Exception {
+        return requestCode(email, email);
+    }
+
+    private String requestCode(String typed, String email) throws Exception {
         clearInvocations(emails);
-        post("/api/auth/forgot-password", null, Map.of("email", email)).andExpect(status().isNoContent());
+        post("/api/auth/forgot-password", null, Map.of("email", typed)).andExpect(status().isNoContent());
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
         verify(emails).send(eq(email), any(), body.capture());
         Matcher m = Pattern.compile("\\b\\d{6}\\b").matcher(body.getValue());
@@ -115,16 +163,58 @@ class AccountTests extends ApiTest {
             reset(email, wrong(code), "newpass1").andExpect(status().isBadRequest());
         }
         reset(email, code, "newpass1").andExpect(status().isBadRequest());
-        reset(email, requestCode(email), "newpass1").andExpect(status().isNoContent()); // a new code works
+
+        // Asking again does not give 5 more guesses: no new code until the old one has expired
+        clearInvocations(emails);
+        post("/api/auth/forgot-password", null, Map.of("email", email)).andExpect(status().isNoContent());
+        verify(emails, never()).send(any(), any(), any());
+        expireCode(email);
+        reset(email, requestCode(email), "newpass1").andExpect(status().isNoContent());
+    }
+
+    @Test
+    void aNewCodeKeepsTheWrongTries() throws Exception {
+        String email = newUser("keep");
+        String code = requestCode(email);
+        for (int i = 0; i < 4; i++) {
+            reset(email, wrong(code), "newpass1").andExpect(status().isBadRequest());
+        }
+        String second = requestCode(email);
+        reset(email, wrong(second), "newpass1").andExpect(status().isBadRequest());
+        reset(email, second, "newpass1").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void wrongTriesAtTheSameTimeAreAllCounted() throws Exception {
+        String email = newUser("parallel");
+        String wrong = wrong(requestCode(email));
+        Callable<ResultActions> oneTry = () -> reset(email, wrong, "newpass1");
+        var pool = Executors.newFixedThreadPool(5);
+        try {
+            for (var result : pool.invokeAll(Collections.nCopies(5, oneTry))) {
+                result.get().andExpect(status().isBadRequest());
+            }
+        } finally {
+            pool.shutdown();
+        }
+        assertThat(codeOf(email).getFailedTries()).isEqualTo(5);
+    }
+
+    private PasswordResetCode codeOf(String email) {
+        return codes.findAll().stream().filter(c -> c.getUser().getEmail().equals(email)).findFirst().orElseThrow();
+    }
+
+    private void expireCode(String email) {
+        PasswordResetCode saved = codeOf(email);
+        saved.setExpiresAt(LocalDateTime.now().minusSeconds(1));
+        codes.save(saved);
     }
 
     @Test
     void anExpiredCodeIsRejected() throws Exception {
         String email = newUser("expired");
         String code = requestCode(email);
-        var saved = codes.findByUserId(id(email)).orElseThrow();
-        saved.setExpiresAt(LocalDateTime.now().minusSeconds(1));
-        codes.save(saved);
+        expireCode(email);
         reset(email, code, "newpass1").andExpect(status().isBadRequest());
     }
 
@@ -201,6 +291,16 @@ class AccountTests extends ApiTest {
         String email = newUser("keep");
         call(HttpMethod.DELETE, "/api/admin/users/" + id(email), adminToken(), null).andExpect(status().is4xxClientError());
         assertThat(users.findByEmail(email)).isPresent();
+    }
+
+    // An admin cannot be reactivated, so this account would be locked forever
+    @Test
+    void aSuspendedUserCannotBecomeAnAdmin() throws Exception {
+        String url = "/api/admin/users/" + id(newUser("locked"));
+        put(url + "/suspend", adminToken(), null).andExpect(status().isOk());
+        put(url + "/role", adminToken(), Map.of("role", "ADMIN")).andExpect(status().isBadRequest());
+        put(url + "/reactivate", adminToken(), null).andExpect(status().isOk());
+        put(url + "/role", adminToken(), Map.of("role", "ADMIN")).andExpect(status().isOk());
     }
 
     // ---------- UC1.8 ----------

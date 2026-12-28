@@ -33,7 +33,7 @@ import { ACTIVITY_LEVELS, Biometrics, BiometricsRequest } from '../core/models/p
             <option value="" disabled>Choose</option>
             @for (a of levels; track a.value) { <option [value]="a.value">{{ a.label }}</option> }
           </select></label>
-        <button type="submit" [disabled]="form.invalid"
+        <button type="submit" [disabled]="form.invalid || busy"
                 class="col-span-2 justify-self-start px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">Save and calculate</button>
       </form>
 
@@ -67,6 +67,7 @@ export class BiometricsComponent implements OnInit {
   levels = ACTIVITY_LEVELS;
   message = '';
   ok = false;
+  busy = false;
 
   constructor(private profile: ProfileService) {}
 
@@ -86,11 +87,12 @@ export class BiometricsComponent implements OnInit {
   }
 
   save() {
+    this.busy = true;
     this.profile.saveBiometrics(this.body).subscribe({
       next: b => { this.result = b; this.show('Profile saved', true); },
       error: err => this.show(errorText(err), false)
     });
   }
 
-  private show(text: string, ok: boolean) { this.message = text; this.ok = ok; }
+  private show(text: string, ok: boolean) { this.busy = false; this.message = text; this.ok = ok; }
 }

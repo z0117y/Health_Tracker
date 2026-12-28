@@ -93,9 +93,10 @@ public class AuthServiceImpl implements AuthService {
         final LocalDateTime expiresAt;
         int failedTries;
 
-        ResetCode(String hash, LocalDateTime expiresAt) {
+        ResetCode(String hash, LocalDateTime expiresAt, int failedTries) {
             this.hash = hash;
             this.expiresAt = expiresAt;
+            this.failedTries = failedTries;
         }
     }
 
@@ -106,9 +107,17 @@ public class AuthServiceImpl implements AuthService {
         if (user == null || user.isSuspended()) {
             return;
         }
+        // A new code keeps the wrong tries until the old one expires, or asking again would give 5 more guesses
+        ResetCode old = resetCodes.get(user.getId());
+        int failedTries = old == null || old.expiresAt.isBefore(now()) ? 0 : old.failedTries;
+        if (failedTries >= CODE_MAX_TRIES) {
+            audit.record(AuditAction.PASSWORD_RESET_FAILED, user.getEmail(), user.getEmail(),
+                    "No new code: too many wrong tries");
+            return;
+        }
         String code = String.format("%06d", random.nextInt(1_000_000));
         // A new code replaces the old one
-        resetCodes.put(user.getId(), new ResetCode(hasher.hash(code), now().plusMinutes(CODE_VALID_MINUTES)));
+        resetCodes.put(user.getId(), new ResetCode(hasher.hash(code), now().plusMinutes(CODE_VALID_MINUTES), failedTries));
         emails.send(user.getEmail(), "Your password reset code",
                 "Your code is " + code + ". It works once and expires in " + CODE_VALID_MINUTES + " minutes.");
         audit.record(AuditAction.PASSWORD_RESET_REQUESTED, user.getEmail(), user.getEmail(), "Code sent");

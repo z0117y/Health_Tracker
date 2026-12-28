@@ -65,14 +65,15 @@ public class AuthService {
         }
         checkNewPassword(request.getPassword(), request.getConfirmPassword());
 
-        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+        String email = request.getEmail().trim();
+        if (userRepository.findByTypedEmail(email).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
-        user.setEmail(request.getEmail());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole("USER");
         user.setStatus("active");
@@ -94,7 +95,7 @@ public class AuthService {
     }
 
     private User checkPassword(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail()).orElse(null);
+        User user = userRepository.findByTypedEmail(request.getEmail()).orElse(null);
         if (user == null || request.getPassword() == null
                 || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw loginFailed(request.getEmail(), "Wrong email or password", "Invalid email or password");

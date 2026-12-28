@@ -32,13 +32,14 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Name and email are required");
         }
         AuthServiceImpl.checkNewPassword(password, confirmPassword);
-        if (store.findByEmail(email).isPresent()) {
+        String cleanEmail = email.trim();
+        if (store.findByEmail(cleanEmail).isPresent()) {
             throw new IllegalArgumentException("Email already exists");
         }
         User user = new User();
         user.setFirstName(firstName);
         user.setLastName(lastName);
-        user.setEmail(email.trim());
+        user.setEmail(cleanEmail);
         user.setRole(Roles.MEMBER);
         user.setStatus("active");
         user.setLastActive(LocalDateTime.now());
@@ -96,6 +97,9 @@ public class UserServiceImpl implements UserService {
         String oldRole = user.getRole();
         if (newRole.equals(oldRole)) {
             return user;
+        }
+        if (Roles.ADMIN.equals(newRole) && user.isSuspended()) {   // admins cannot be reactivated later
+            throw new IllegalArgumentException("Reactivate this account before making it an admin");
         }
         // Only members have a coach, and only coaches have members
         user.setCoachId(null);

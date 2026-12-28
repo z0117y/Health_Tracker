@@ -23,7 +23,12 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public void record(AuditAction action, String actorEmail, String userEmail, String detail) {
-        entries.addFirst(new AuditEntry(LocalDateTime.now(), action, actorEmail, userEmail, detail));
+        entries.addFirst(new AuditEntry(LocalDateTime.now(), action, orEmpty(actorEmail), orEmpty(userEmail), detail));
+    }
+
+    // A failed login can come without an email
+    private String orEmpty(String email) {
+        return email == null ? "" : email;
     }
 
     @Override

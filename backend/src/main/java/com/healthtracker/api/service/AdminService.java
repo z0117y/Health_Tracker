@@ -55,6 +55,9 @@ public class AdminService {
         if (role.equals(oldRole)) {
             return UserView.of(user);
         }
+        if ("ADMIN".equals(role) && user.isSuspended()) { // admins cannot be reactivated later
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reactivate this account before making it an admin");
+        }
         // Only members have a coach, and only coaches have members
         user.setCoach(null);
         userRepository.findByCoachIdOrderById(id).forEach(member -> member.setCoach(null));

@@ -24,7 +24,7 @@ import { MeasurementChartComponent, Metric } from './measurement-chart.component
         <input type="number" name="waist" [(ngModel)]="entry.waistCm" min="40" max="200" step="0.1" class="input w-36"></label>
       <label class="text-sm">Body fat (%), optional
         <input type="number" name="fat" [(ngModel)]="entry.bodyFatPct" min="2" max="70" step="0.1" class="input w-36"></label>
-      <button type="submit" [disabled]="form.invalid" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">Save</button>
+      <button type="submit" [disabled]="form.invalid || busy" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">Save</button>
       <p class="w-full text-sm text-slate-500">Saving the same date again replaces that day's values.</p>
     </form>
 
@@ -79,6 +79,7 @@ export class MeasurementsComponent implements OnInit {
   metric: Metric = 'weightKg';
   message = '';
   ok = false;
+  busy = false;
   change = changeText;
 
   constructor(private profile: ProfileService) {}
@@ -93,6 +94,7 @@ export class MeasurementsComponent implements OnInit {
   }
 
   save() {
+    this.busy = true;
     this.profile.saveMeasurement(this.entry).subscribe({
       next: () => { this.show('Measurement saved', true); this.entry = this.emptyEntry(); this.load(); },
       error: err => this.show(errorText(err), false)
@@ -114,5 +116,5 @@ export class MeasurementsComponent implements OnInit {
     return { measuredOn: today(), weightKg: null, waistCm: null, bodyFatPct: null };
   }
 
-  private show(text: string, ok: boolean) { this.message = text; this.ok = ok; }
+  private show(text: string, ok: boolean) { this.busy = false; this.message = text; this.ok = ok; }
 }

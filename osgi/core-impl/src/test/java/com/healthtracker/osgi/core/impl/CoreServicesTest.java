@@ -60,6 +60,13 @@ class CoreServicesTest {
     }
 
     @Test
+    void capitalLettersAndSpacesInTheEmailDoNotMatter() {
+        assertThrows(IllegalArgumentException.class, () -> users.register("A", "B", "ALI@Test.com", "pass123", "pass123"));
+        assertThrows(IllegalArgumentException.class, () -> users.register("A", "B", " ali@test.com ", "pass123", "pass123"));
+        assertEquals(ali.getId(), auth.login("ALI@Test.com", "pass123").getId());
+    }
+
+    @Test
     void aSuspendedUserIsLoggedOutAndCannotLogIn() {
         loginAdmin();
         users.suspend(ali.getId());
@@ -78,6 +85,22 @@ class CoreServicesTest {
         long admin = auth.requireLogin().getId();
         assertThrows(IllegalArgumentException.class, () -> users.suspend(admin));
         assertThrows(IllegalArgumentException.class, () -> users.setRole(admin, "USER"));
+    }
+
+    // An admin cannot be reactivated, so this account would be locked forever
+    @Test
+    void aSuspendedUserCannotBecomeAnAdmin() {
+        loginAdmin();
+        users.suspend(ali.getId());
+        assertThrows(IllegalArgumentException.class, () -> users.setRole(ali.getId(), "ADMIN"));
+        users.reactivate(ali.getId());
+        assertEquals("ADMIN", users.setRole(ali.getId(), "ADMIN").getRole());
+    }
+
+    // Other bundles keep data by user id while core-impl restarts with an empty store
+    @Test
+    void aRestartedStoreDoesNotReuseIds() {
+        assertTrue(new UserStore().add(new User(), "hash").getId() > siti.getId());
     }
 
     @Test
@@ -130,8 +153,27 @@ class CoreServicesTest {
         }
         assertThrows(IllegalArgumentException.class, () -> auth.resetPassword("ali@test.com", code, "newpass1", "newpass1"));
 
+        // Asking again does not give 5 more guesses: no new code until the old one has expired
+        lastEmail = null;
+        auth.requestPasswordReset("ali@test.com");
+        assertNull(lastEmail);
+
+        clock = clock.plusMinutes(11);
         String second = requestCode();
         clock = clock.plusMinutes(11);
+        assertThrows(IllegalArgumentException.class, () -> auth.resetPassword("ali@test.com", second, "newpass1", "newpass1"));
+    }
+
+    @Test
+    void aNewCodeKeepsTheWrongTries() {
+        String code = requestCode();
+        String wrong = code.equals("000000") ? "000001" : "000000";
+        for (int i = 0; i < 4; i++) {
+            assertThrows(IllegalArgumentException.class, () -> auth.resetPassword("ali@test.com", wrong, "newpass1", "newpass1"));
+        }
+        String second = requestCode();
+        String wrong2 = second.equals("000000") ? "000001" : "000000";
+        assertThrows(IllegalArgumentException.class, () -> auth.resetPassword("ali@test.com", wrong2, "newpass1", "newpass1"));
         assertThrows(IllegalArgumentException.class, () -> auth.resetPassword("ali@test.com", second, "newpass1", "newpass1"));
     }
 
@@ -139,6 +181,14 @@ class CoreServicesTest {
     void anUnknownEmailGetsNoCode() {
         auth.requestPasswordReset("nobody@test.com");
         assertNull(lastEmail);
+    }
+
+    @Test
+    void aLoginWithoutAnEmailDoesNotBreakTheAuditLog() {
+        assertThrows(SecurityException.class, () -> auth.login(null, "x"));
+        loginAdmin();
+        assertEquals(1, audit.search("", AuditAction.LOGIN_FAILED).size());
+        assertEquals(1, audit.search("siti", null).size());
     }
 
     @Test
