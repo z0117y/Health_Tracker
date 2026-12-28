@@ -66,6 +66,7 @@ export interface DaySummary {
   eaten: Macros;
   target: Macros;
   caloriesRemaining: number;
+  status: MacroGap[];   // same UNDER / ON_TRACK / OVER rule as the summary
 }
 
 export interface MacroGap {
@@ -87,17 +88,27 @@ export interface ComplianceSummary {
   gaps: MacroGap[];
 }
 
-export interface PlannedMeal {
-  mealType: MealType;
+export interface PlannedItem {
   foodId: number;
   foodName: string;
   servings: number;
+  macros: Macros;
+}
+
+export interface PlannedMeal {
+  mealType: MealType;
+  items: PlannedItem[];   // one or two foods
   calorieBudget: number;
+  proteinBudget: number;
   macros: Macros;
 }
 
 export interface MealPlan {
   targetCalories: number;
+  targetProtein: number;
   meals: PlannedMeal[];
   total: Macros;
 }
+
+// Words shown to the user for each status
+export const STATUS_LABEL: Record<string, string> = { UNDER: 'Under', ON_TRACK: 'On track', OVER: 'Over' };

@@ -181,7 +181,8 @@ public class NutritionService {
         Macros eaten = calculator.total(meals.stream().map(this::macrosOf).toList());
         Macros target = targetsOf(profile);
         double remaining = Math.round((target.calories() - eaten.calories()) * 10) / 10.0;
-        return new DaySummary(day, meals, eaten, target, remaining);
+        // Same UNDER / ON_TRACK / OVER rule as the summary page (UC4.7), so both pages agree
+        return new DaySummary(day, meals, eaten, target, remaining, calculator.compare(eaten, target));
     }
 
     public void deleteMeal(Long mealId) {
@@ -197,10 +198,10 @@ public class NutritionService {
 
     public MealPlanResponse generateMealPlan() {
         DietProfile profile = getMyProfile();
-        List<PlannedMeal> meals = mealPlanSelector.plan(profile.getTargetCalories(),
+        List<PlannedMeal> meals = mealPlanSelector.plan(profile.getTargetCalories(), profile.getTargetProtein(),
                 profile.getAllergies(), profile.getDietType(), foodRepository.findAll());
         Macros total = calculator.total(meals.stream().map(PlannedMeal::macros).toList());
-        return new MealPlanResponse(profile.getTargetCalories(), meals, total);
+        return new MealPlanResponse(profile.getTargetCalories(), profile.getTargetProtein(), meals, total);
     }
 
     // ---------- UC4.7 View Macro Compliance and Gap Summary ----------

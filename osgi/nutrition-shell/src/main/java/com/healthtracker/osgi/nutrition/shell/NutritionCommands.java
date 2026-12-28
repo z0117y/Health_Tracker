@@ -174,7 +174,18 @@ public class NutritionCommands {
             }
             out.append("Eaten:  ").append(macros(d.eaten())).append('\n');
             out.append("Target: ").append(macros(d.target())).append('\n');
-            out.append("Calories left: ").append(num(d.caloriesRemaining()));
+            out.append(d.caloriesRemaining() >= 0 ? "Calories left: " + num(d.caloriesRemaining())
+                    : "Over target by: " + num(-d.caloriesRemaining())).append(" kcal");
+            for (MacroGap g : d.status()) {
+                if (g.nutrient().equals("Calories") && "ON_TRACK".equals(g.status()) && d.caloriesRemaining() != 0) {
+                    out.append(", within the 10% limit");
+                }
+            }
+            out.append('\n');
+            out.append("Status:");
+            for (MacroGap g : d.status()) {
+                out.append("  ").append(g.nutrient()).append(' ').append(label(g.status()));
+            }
             return out.toString();
         });
     }
@@ -191,11 +202,18 @@ public class NutritionCommands {
     public String plan() {
         return run(() -> {
             MealPlan plan = service().generateMealPlan(me().getId());
-            StringBuilder out = new StringBuilder("Meal plan for " + plan.targetCalories()
-                    + " kcal (25% / 35% / 30% / 10%)\n");
+            StringBuilder out = new StringBuilder("Meal plan for " + plan.targetCalories() + " kcal and "
+                    + plan.targetProtein() + " g protein (25% / 35% / 30% / 10%)\n");
+            if (plan.meals().isEmpty()) {
+                return out.append("No safe foods found for your profile.").toString();   // same text as the web page
+            }
             for (PlannedMeal m : plan.meals()) {
-                out.append(String.format("  %-9s budget %4.0f | %s x %s = %s%n", m.mealType(), m.calorieBudget(),
-                        m.foodName(), num(m.servings()), macros(m.macros())));
+                StringBuilder foods = new StringBuilder();
+                for (PlannedItem i : m.items()) {
+                    foods.append(foods.length() == 0 ? "" : " + ").append(i.foodName()).append(" x ").append(num(i.servings()));
+                }
+                out.append(String.format("  %-9s budget %4.0f kcal %4s g P | %s = %s%n", m.mealType(), m.calorieBudget(),
+                        num(m.proteinBudget()), foods, macros(m.macros())));
             }
             out.append("Total: ").append(macros(plan.total()));
             return out.toString();
@@ -221,17 +239,23 @@ public class NutritionCommands {
             auth().requireAccessTo(memberId);   // self, the assigned coach, or an admin
             ComplianceSummary s = service().getSummary(me().getRole(), me().getId(), memberId, LocalDate.parse(from), LocalDate.parse(to));
             StringBuilder out = new StringBuilder("Member " + s.userId() + ", average per day over " + s.days()
-                    + " days (" + s.from() + " to " + s.to() + ")\n");
-            out.append(String.format("  %-9s %8s %8s %6s %10s  %s%n", "Nutrient", "Target", "Average", "%", "Gap", "Status"));
+                    + (s.days() == 1 ? " day (" : " days (") + s.from() + " to " + s.to() + ")\n");
+            out.append(String.format("  %-9s %8s %8s %6s  %-9s %s%n", "Nutrient", "Target", "Average", "%", "Status", "Gap"));
             for (MacroGap g : s.gaps()) {
-                out.append(String.format("  %-9s %8s %8s %5d%% %10s  %s%n", g.nutrient(), num(g.target()),
-                        num(g.actual()), g.percent(), num(g.gap()), g.status()));
+                out.append(String.format("  %-9s %8s %8s %5d%%  %-9s %s%n", g.nutrient(), num(g.target()),
+                        num(g.actual()), g.percent(), label(g.status()), gapText(g)));
             }
             return out.toString();
         });
     }
 
     // ---------- helpers ----------
+
+    // Same text as the web Summary page, e.g. "167.5 over, within the 10% limit"
+    private String gapText(MacroGap g) {
+        String text = g.gap() > 0 ? num(g.gap()) + " to go" : g.gap() < 0 ? num(-g.gap()) + " over" : "On target";
+        return g.gap() != 0 && "ON_TRACK".equals(g.status()) ? text + ", within the 10% limit" : text;
+    }
 
     // The logged-in user from the shared core login. Throws "Please log in first" if nobody is.
     private User me() {
@@ -265,6 +289,15 @@ public class NutritionCommands {
         } catch (RuntimeException e) {
             return "Error: " + e.getMessage();
         }
+    }
+
+    // Same words as the Angular pages
+    private static String label(String status) {
+        return switch (status) {
+            case "ON_TRACK" -> "On track";
+            case "OVER" -> "Over";
+            default -> "Under";
+        };
     }
 
     private static String macros(Macros m) {

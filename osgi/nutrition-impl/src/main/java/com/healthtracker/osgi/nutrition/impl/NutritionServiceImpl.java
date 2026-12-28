@@ -175,7 +175,8 @@ public class NutritionServiceImpl implements NutritionService {
         List<MealLog> list = mealsOf(userId, day, day);
         Macros eaten = calculator.total(list.stream().map(MealLog::macros).toList());
         Macros target = getProfile(userId).targets();
-        return new DaySummary(day, list, eaten, target, Macros.round(target.calories() - eaten.calories()));
+        return new DaySummary(day, list, eaten, target, Macros.round(target.calories() - eaten.calories()),
+                calculator.compare(eaten, target));
     }
 
     @Override
@@ -195,10 +196,10 @@ public class NutritionServiceImpl implements NutritionService {
     @Override
     public MealPlan generateMealPlan(long userId) {
         DietProfile profile = getProfile(userId);
-        List<PlannedMeal> plan = mealPlanSelector.plan(profile.getTargetCalories(),
+        List<PlannedMeal> plan = mealPlanSelector.plan(profile.getTargetCalories(), profile.getTargetProtein(),
                 profile.getAllergies(), profile.getDietType(), getFoods(null));
         Macros total = calculator.total(plan.stream().map(PlannedMeal::macros).toList());
-        return new MealPlan(profile.getTargetCalories(), plan, total);
+        return new MealPlan(profile.getTargetCalories(), profile.getTargetProtein(), plan, total);
     }
 
     // ---------- UC4.7 View Macro Compliance and Gap Summary ----------
