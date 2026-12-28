@@ -17,11 +17,24 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>wellness-api</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>add-source</goal></goals>
+                        <configuration><sources><source>../../wellness/api/src/main/java</source></sources></configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
                 <configuration>
                     <instructions>
-                        <Export-Package>com.healthtracker.osgi.health.api</Export-Package>
+                        <Export-Package>com.healthtracker.osgi.health.api,com.healthtracker.wellness.api</Export-Package>
                     </instructions>
                 </configuration>
             </plugin>

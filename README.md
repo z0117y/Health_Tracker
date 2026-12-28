@@ -31,6 +31,10 @@ Get instant feedback on your health data:
 - **Forgot password**: a 6-digit code. The email is simulated: the code is printed in the backend console.  
 - **Audit log**: log-ins, password resets and admin changes.  
 
+### Daily Wellness (Module 2)
+
+Open **Daily Wellness** from the dashboard to edit daily records, set personal goals, view streaks and alerts, and export 7- or 30-day reports in CSV or PDF. Wearable sync uses simulated CSV/JSON files. See [the Module 2 demo and import format](osgi/README.md#module-2-daily-wellness-metrics-goals--wearable-sync).
+
 Run the backend tests with `mvn test` in the `backend` folder (no database needed).  
 
 ## 🔧 Technology Stack  

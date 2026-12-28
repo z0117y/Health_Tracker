@@ -30,6 +30,10 @@ import { HealthRecord } from '../core/models/health.model';
             <i class="fas fa-history"></i>
             <span>History</span>
           </button>
+          <button (click)="router.navigate(['/wellness'])" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
+            <i class="fas fa-heartbeat w-5"></i>
+            <span>Daily Wellness</span>
+          </button>
           <button (click)="router.navigate(['/nutrition'])" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
             <i class="fas fa-apple-alt"></i>
             <span>Nutrition</span>
@@ -423,7 +427,14 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Initial data load if needed
+    this.healthService.getRecords().subscribe({
+      next: records => {
+        const today = this.todayTimestamp().slice(0, 10);
+        const record = records.find(row => typeof row.date === 'string' && row.date.slice(0, 10) === today);
+        if (record) this.loadRecord(record);
+      },
+      error: error => console.error('Failed to load today\'s record:', error)
+    });
   }
 
   toggleProfileDropdown() {
@@ -561,24 +572,6 @@ export class DashboardComponent implements OnInit {
   updateData() {
   }
 
-  saveData() {
-    const record: HealthRecord = {
-      date: new Date(),
-      ...this.healthData
-    };
-
-    this.healthService.saveRecord(record).subscribe({
-      next: () => {
-        alert('Data saved successfully!');
-        this.resetForm();
-      },
-      error: (error: Error) => {
-        console.error('Failed to save data:', error);
-        alert('Failed to save data. Please try again.');
-      }
-    });
-  }
-
   getStepsInsight(): string {
     const steps = this.healthData.steps;
     if (steps === 0) return "Start walking to reach your daily goal of 10,000 steps";
@@ -648,21 +641,17 @@ export class DashboardComponent implements OnInit {
 
   confirmSaveData() {
     const record: HealthRecord = {
-      date: new Date(),
+      date: this.todayTimestamp(),
       ...this.healthData
     };
 
     this.healthService.saveRecord(record).subscribe({
-      next: () => {
-        this.resetForm();
+      next: saved => {
+        this.loadRecord(saved);
         this.isProfileDropdownOpen = false;
-        // You might want to use a toast or snackbar instead of alert in a real app
         alert('Data saved successfully!');
       },
-      error: (error: Error) => {
-        console.error('Failed to save data:', error);
-        alert('Failed to save data. Please try again.');
-      }
+      error: error => alert(error.error?.message || 'Failed to save data. Please try again.')
     });
   }
 
@@ -673,14 +662,13 @@ export class DashboardComponent implements OnInit {
   }
 
 
-  private resetForm() {
-    this.healthData = {
-      steps: 0,
-      calories: 0,
-      heartRate: 0,
-      sleep: 0,
-      water: 0
-    };
+  private loadRecord(record: HealthRecord) {
+    const { steps, calories, heartRate, sleep, water } = record;
+    this.healthData = { steps, calories, heartRate, sleep, water };
+  }
+
+  private todayTimestamp() {
+    return new Date().toLocaleDateString('sv-SE') + 'T00:00:00';
   }
 
   logout() {
