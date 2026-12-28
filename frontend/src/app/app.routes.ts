@@ -43,6 +43,20 @@ export const routes: Routes = [
       { path: 'measurements', component: MeasurementsComponent }
     ]
   },
+  // Module 3: Workout. Loaded only when it is opened, to keep the first download small.
+  {
+    path: 'workout',
+    loadComponent: () => import('./workout/workout-layout.component').then(m => m.WorkoutLayoutComponent),
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'exercises', pathMatch: 'full' },
+      { path: 'exercises', loadComponent: () => import('./workout/exercises.component').then(m => m.ExercisesComponent) },
+      { path: 'routines', loadComponent: () => import('./workout/routines.component').then(m => m.RoutinesComponent) },
+      { path: 'log', loadComponent: () => import('./workout/log-session.component').then(m => m.LogSessionComponent) },
+      { path: 'progress', loadComponent: () => import('./workout/progress.component').then(m => m.WorkoutProgressComponent) },
+      { path: 'recommendation', loadComponent: () => import('./workout/recommendation.component').then(m => m.RecommendationComponent) }
+    ]
+  },
   // Module 4: Nutrition
   {
     path: 'nutrition',
