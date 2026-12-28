@@ -198,6 +198,9 @@ public class NutritionCommands {
             MealPlan plan = service().generateMealPlan(me().getId());
             StringBuilder out = new StringBuilder("Meal plan for " + plan.targetCalories() + " kcal and "
                     + plan.targetProtein() + " g protein (25% / 35% / 30% / 10%)\n");
+            if (plan.meals().isEmpty()) {
+                return out.append("No safe foods found for your profile.").toString();   // same text as the web page
+            }
             for (PlannedMeal m : plan.meals()) {
                 StringBuilder foods = new StringBuilder();
                 for (PlannedItem i : m.items()) {

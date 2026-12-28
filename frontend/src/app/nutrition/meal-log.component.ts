@@ -36,7 +36,7 @@ import {
               <span class="px-2 py-0.5 rounded text-xs font-medium" [class]="badge(statusOf(m.label))">{{ label(statusOf(m.label)) }}</span>
             </div>
             <p class="text-xl font-bold text-slate-800">{{ m.eaten }} <span class="text-sm font-normal text-slate-500">/ {{ m.target }} g</span></p>
-            <div class="h-2 bg-slate-100 rounded mt-2"><div class="h-2 bg-emerald-500 rounded" [style.width.%]="pct(m.eaten, m.target)"></div></div>
+            <div class="h-2 bg-slate-100 rounded mt-2"><div class="h-2 rounded" [class]="barColor(statusOf(m.label))" [style.width.%]="pct(m.eaten, m.target)"></div></div>
           </div>
         }
       </div>
@@ -45,11 +45,11 @@ import {
     <!-- Add a meal -->
     <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">
       <h2 class="font-semibold text-slate-800 mb-4">Add a meal</h2>
-      <div class="grid grid-cols-4 gap-4 items-end">
+      <div class="grid grid-cols-6 gap-4 items-end">
         <label class="text-sm">Search food
           <input [(ngModel)]="search" (ngModelChange)="filterFoods()" placeholder="e.g. rice" class="input">
         </label>
-        <label class="text-sm">Food
+        <label class="text-sm col-span-3">Food
           <select [(ngModel)]="foodId" (ngModelChange)="clearWarning()" class="input">
             @for (f of shownFoods; track f.id) { <option [ngValue]="f.id">{{ f.name }} ({{ f.calories }} kcal / {{ f.servingSize }} {{ f.servingUnit }})</option> }
           </select>
@@ -176,6 +176,11 @@ export class MealLogComponent implements OnInit {
   badge(status?: string) {
     return status === 'ON_TRACK' ? 'bg-emerald-100 text-emerald-700'
          : status === 'OVER' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700';
+  }
+
+  // Same bar colours as the Summary page
+  barColor(status?: string) {
+    return status === 'ON_TRACK' ? 'bg-emerald-500' : status === 'OVER' ? 'bg-red-500' : 'bg-amber-400';
   }
 
   cardColor(status?: string) {
