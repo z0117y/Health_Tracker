@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { LoginRequest, LoginResponse, RegisterRequest, User } from '../models/auth.model';
+import { LoginRequest, LoginResponse, RegisterRequest, ResetPasswordRequest, User } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -30,6 +30,15 @@ export class AuthService {
       .pipe(
         tap(response => this.handleAuthResponse(response))
       );
+  }
+
+  // Emails a 6-digit code (simulated: it is printed in the backend console)
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.API_URL}/forgot-password`, { email });
+  }
+
+  resetPassword(request: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.API_URL}/reset-password`, request);
   }
 
   private handleAuthResponse(response: LoginResponse): void {

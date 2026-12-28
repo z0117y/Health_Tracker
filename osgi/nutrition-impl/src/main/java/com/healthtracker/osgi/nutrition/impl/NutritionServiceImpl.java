@@ -206,8 +206,8 @@ public class NutritionServiceImpl implements NutritionService {
     @Override
     public ComplianceSummary getSummary(String callerRole, long callerId, long memberId,
                                         LocalDate from, LocalDate to) {
-        // A member sees only their own summary; a coach (or admin) can see any member.
-        // TODO: when the group adds coach-member assignments, only allow assigned members.
+        // A member sees only their own summary. For a coach, nutrition-shell has already checked
+        // with AuthService.requireAccessTo that the member is assigned to them (Module 1).
         boolean coach = "COACH".equals(callerRole) || "ADMIN".equals(callerRole);
         if (memberId != callerId && !coach) {
             throw new SecurityException("Only a coach can view another member's summary");

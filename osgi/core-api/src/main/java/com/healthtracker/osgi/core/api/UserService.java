@@ -16,8 +16,17 @@ public interface UserService {
     // Admin only (the logged-in user must be ADMIN)
     List<User> getAllUsers();
 
-    void deleteUser(long id);
+    // Admin only. A suspended user cannot log in, and is logged out at once. Users are never deleted.
+    User suspend(long id);
 
-    // Admin only: e.g. make a user a COACH
+    User reactivate(long id);
+
+    // Admin only: e.g. make a user a COACH. A coach who gets another role loses their members.
     User setRole(long id, String role);
+
+    // Admin only. coachId = null removes the coach.
+    User assignCoach(long memberId, Long coachId);
+
+    // The members assigned to a coach
+    List<User> getMembersOf(long coachId);
 }

@@ -18,6 +18,10 @@
         <module>core-impl</module>
         <module>core-shell</module>
         <!-- Each module adds its own bundles below, e.g. nutrition-api, nutrition-impl -->
+        <!-- Module 1: User Profile -->
+        <module>profile-api</module>
+        <module>profile-impl</module>
+        <module>profile-shell</module>
         <!-- Module 4: Nutrition -->
         <module>nutrition-api</module>
         <module>nutrition-impl</module>
@@ -40,12 +44,23 @@
                 <version>8.0.0</version>
                 <scope>provided</scope>
             </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.10.1</version>
+                <scope>test</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <build>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.2.5</version>
+                </plugin>
                 <!-- Writes the OSGi MANIFEST (Bundle-SymbolicName, Import/Export-Package) for each bundle -->
                 <plugin>
                     <groupId>org.apache.felix</groupId>

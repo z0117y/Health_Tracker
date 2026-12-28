@@ -210,15 +210,16 @@ public class NutritionService {
         return buildSummary(currentUser().getId(), from, to);
     }
 
-    // Coach (or Admin): a member's summary.
-    // TODO: when the coach module adds coach-member assignments, only allow assigned members here.
+    // Coach: a summary of a member assigned to them (Module 1). Admin: any member.
     public ComplianceSummary getMemberSummary(Long userId, LocalDate from, LocalDate to) {
-        String role = currentUser().getRole();
-        if (!"COACH".equals(role) && !"ADMIN".equals(role)) {
+        User me = currentUser();
+        if (!"COACH".equals(me.getRole()) && !"ADMIN".equals(me.getRole())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a coach can view a member's summary");
         }
-        if (!userRepository.existsById(userId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found");
+        User member = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
+        if ("COACH".equals(me.getRole()) && !member.isCoachedBy(me)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This member is not assigned to you");
         }
         return buildSummary(userId, from, to);
     }

@@ -12,7 +12,8 @@ public class UserStore {
 
     private final Map<Long, User> users = new ConcurrentHashMap<>();
     private final Map<Long, String> passwordHashes = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+    // Static, so ids are not reused after core-impl stops and starts: other bundles keep their data by user id
+    private static final AtomicLong nextId = new AtomicLong(1);
 
     public User add(User user, String passwordHash) {
         user.setId(nextId.getAndIncrement());
@@ -41,8 +42,7 @@ public class UserStore {
         return passwordHashes.get(id);
     }
 
-    public void delete(long id) {
-        users.remove(id);
-        passwordHashes.remove(id);
+    public void setPasswordHash(long id, String passwordHash) {
+        passwordHashes.put(id, passwordHash);
     }
 }

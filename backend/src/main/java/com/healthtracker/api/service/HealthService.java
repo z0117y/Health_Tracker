@@ -22,6 +22,7 @@ public class HealthService {
         User currentUser = userRepository.findByEmail(userDetails.getUsername())
             .orElseThrow(() -> new RuntimeException("User not found"));
             
+        record.setId(null); // always a new record, so nobody can overwrite someone else's
         record.setUser(currentUser);
         return healthRecordRepository.save(record);
     }
