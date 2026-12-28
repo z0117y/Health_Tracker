@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NutritionService, errorText, today } from '../core/services/nutrition.service';
 import { AuthService } from '../core/services/auth.service';
-import { ComplianceSummary, STATUS_LABEL } from '../core/models/nutrition.model';
+import { ComplianceSummary, MacroGap, STATUS_LABEL } from '../core/models/nutrition.model';
 
 // UC4.7 View Macro Compliance and Gap Summary (Member, and Coach for a member)
 @Component({
@@ -39,7 +39,7 @@ import { ComplianceSummary, STATUS_LABEL } from '../core/models/nutrition.model'
                   <div class="h-2 bg-slate-100 rounded"><div class="h-2 rounded" [class]="barColor(g.status)" [style.width.%]="g.percent > 100 ? 100 : g.percent"></div></div>
                   <span class="text-xs text-slate-500">{{ g.percent }}%</span>
                 </td>
-                <td>{{ g.gap > 0 ? g.gap + ' to go' : g.gap < 0 ? (-g.gap) + ' over' : 'On target' }}</td>
+                <td>{{ gapText(g) }}</td>
                 <td><span class="px-2 py-1 rounded text-xs font-medium" [class]="badge(g.status)">{{ label(g.status) }}</span></td>
               </tr>
             }
@@ -72,6 +72,12 @@ export class NutritionSummaryComponent implements OnInit {
   }
 
   label(status: string) { return STATUS_LABEL[status]; }
+
+  // "167.5 over, within the 10% limit" explains why a nutrient that is over is still On track
+  gapText(g: MacroGap) {
+    const text = g.gap > 0 ? g.gap + ' to go' : g.gap < 0 ? (-g.gap) + ' over' : 'On target';
+    return g.gap !== 0 && g.status === 'ON_TRACK' ? text + ', within the 10% limit' : text;
+  }
 
   barColor(status: string) {
     return status === 'ON_TRACK' ? 'bg-emerald-500' : status === 'OVER' ? 'bg-red-500' : 'bg-amber-400';

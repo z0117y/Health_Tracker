@@ -175,7 +175,13 @@ public class NutritionCommands {
             out.append("Eaten:  ").append(macros(d.eaten())).append('\n');
             out.append("Target: ").append(macros(d.target())).append('\n');
             out.append(d.caloriesRemaining() >= 0 ? "Calories left: " + num(d.caloriesRemaining())
-                    : "Over target by: " + num(-d.caloriesRemaining())).append(" kcal\n");
+                    : "Over target by: " + num(-d.caloriesRemaining())).append(" kcal");
+            for (MacroGap g : d.status()) {
+                if (g.nutrient().equals("Calories") && "ON_TRACK".equals(g.status()) && d.caloriesRemaining() != 0) {
+                    out.append(", within the 10% limit");
+                }
+            }
+            out.append('\n');
             out.append("Status:");
             for (MacroGap g : d.status()) {
                 out.append("  ").append(g.nutrient()).append(' ').append(label(g.status()));
@@ -234,16 +240,22 @@ public class NutritionCommands {
             ComplianceSummary s = service().getSummary(me().getRole(), me().getId(), memberId, LocalDate.parse(from), LocalDate.parse(to));
             StringBuilder out = new StringBuilder("Member " + s.userId() + ", average per day over " + s.days()
                     + (s.days() == 1 ? " day (" : " days (") + s.from() + " to " + s.to() + ")\n");
-            out.append(String.format("  %-9s %8s %8s %6s %10s  %s%n", "Nutrient", "Target", "Average", "%", "Gap", "Status"));
+            out.append(String.format("  %-9s %8s %8s %6s  %-9s %s%n", "Nutrient", "Target", "Average", "%", "Status", "Gap"));
             for (MacroGap g : s.gaps()) {
-                out.append(String.format("  %-9s %8s %8s %5d%% %10s  %s%n", g.nutrient(), num(g.target()),
-                        num(g.actual()), g.percent(), num(g.gap()), label(g.status())));
+                out.append(String.format("  %-9s %8s %8s %5d%%  %-9s %s%n", g.nutrient(), num(g.target()),
+                        num(g.actual()), g.percent(), label(g.status()), gapText(g)));
             }
             return out.toString();
         });
     }
 
     // ---------- helpers ----------
+
+    // Same text as the web Summary page, e.g. "167.5 over, within the 10% limit"
+    private String gapText(MacroGap g) {
+        String text = g.gap() > 0 ? num(g.gap()) + " to go" : g.gap() < 0 ? num(-g.gap()) + " over" : "On target";
+        return g.gap() != 0 && "ON_TRACK".equals(g.status()) ? text + ", within the 10% limit" : text;
+    }
 
     // The logged-in user from the shared core login. Throws "Please log in first" if nobody is.
     private User me() {

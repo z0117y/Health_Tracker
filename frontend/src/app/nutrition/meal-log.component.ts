@@ -27,7 +27,7 @@ import {
             <span class="px-2 py-0.5 rounded text-xs font-medium bg-white/70">{{ label(statusOf('Calories')) }}</span>
           </div>
           <p class="text-2xl font-bold">{{ abs(day.caloriesRemaining) }} <span class="text-sm font-normal">kcal</span></p>
-          <p class="text-xs text-slate-500">{{ day.eaten.calories }} of {{ day.target.calories }} kcal eaten</p>
+          <p class="text-xs text-slate-500">{{ day.eaten.calories }} of {{ day.target.calories }} kcal eaten{{ statusOf('Calories') === 'ON_TRACK' && day.caloriesRemaining !== 0 ? ', within the 10% limit' : '' }}</p>
         </div>
         @for (m of macroCards(); track m.label) {
           <div class="bg-white border border-slate-200 rounded-xl p-4">

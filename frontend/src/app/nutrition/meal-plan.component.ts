@@ -30,7 +30,7 @@ import { MealPlan, PlannedMeal } from '../core/models/nutrition.model';
               <p class="text-lg font-semibold text-slate-800 mt-1">{{ i.foodName }} x {{ i.servings }}</p>
             }
             <p class="text-sm text-slate-600">{{ m.macros.calories }} kcal, P {{ m.macros.protein }}g, C {{ m.macros.carbs }}g, F {{ m.macros.fat }}g</p>
-            <button (click)="addToLog(m)" class="mt-3 text-sm text-emerald-700 hover:underline"><i class="fas fa-plus mr-1"></i>Add to today's log</button>
+            <button (click)="addToLog(m)" class="mt-3 text-sm text-emerald-700 hover:underline"><i class="fas fa-plus mr-1"></i>@if (m.items.length > 1) { Add both foods to today's log } @else { Add to today's log }</button>
           </div>
         } @empty {
           <p class="text-slate-500">No safe foods found for your profile.</p>
