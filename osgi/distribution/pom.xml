@@ -20,6 +20,10 @@
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-api</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-impl</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>core-shell</artifactId><version>${project.version}</version></dependency>
+        <!-- The original app: health records -->
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>health-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>health-impl</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>health-shell</artifactId><version>${project.version}</version></dependency>
         <!-- Each module adds its bundles here too -->
         <!-- Module 1: User Profile -->
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-api</artifactId><version>${project.version}</version></dependency>

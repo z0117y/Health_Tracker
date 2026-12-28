@@ -44,6 +44,33 @@ Data is kept in memory, so it resets each time Felix starts.
    (see `core-shell/.../Activator.java`).
 4. Give your Gogo commands their own scope, e.g. `nutri:`, so names never clash.
 
+## Original app: health records, dashboard and history
+
+| Bundle | What it holds |
+|---|---|
+| `health-api` | `HealthRecord` (steps, calories, heart rate, sleep, water) and the services `HealthService` and `HealthCalculatorService`. |
+| `health-impl` | Stores the records in memory, and works out the dashboard and history numbers with the formulas of the Angular pages. |
+| `health-shell` | `health:*` commands. |
+
+| Original page | Command |
+|---|---|
+| Register, login, admin users | `ht:*` (shared core) |
+| Dashboard, "Save Data" | `health:save`, `health:dashboard` |
+| History | `health:history` |
+
+Demo (type `health:usage` for all commands):
+
+```
+ht:register Ali Tan ali@test.com pass123 pass123
+ht:login ali@test.com pass123
+health:save 2026-12-24 6000 1800 75 6.5 1500
+health:save 10500 2200 72 8 2500
+health:dashboard
+health:history
+```
+
+Module 2 can build on this: add fields to `HealthRecord`, and use `HealthService` to read the records.
+
 ## Module 1: User Profile, Biometrics & Access Control
 
 Accounts, password reset, coach assignment and the audit log are in the shared core above.
