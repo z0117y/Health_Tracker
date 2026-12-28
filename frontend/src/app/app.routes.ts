@@ -25,6 +25,11 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'history', component: HistoryComponent, canActivate: [authGuard] },
+  {
+    path: 'wellness',
+    loadComponent: () => import('./wellness/wellness.component').then(m => m.WellnessComponent),
+    canActivate: [authGuard]
+  },
   { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
   // Module 1: User Profile
   {

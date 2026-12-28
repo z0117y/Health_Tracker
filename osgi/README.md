@@ -69,7 +69,31 @@ health:dashboard
 health:history
 ```
 
-Module 2 can build on this: add fields to `HealthRecord`, and use `HealthService` to read the records.
+## Module 2: Daily Wellness Metrics, Goals & Wearable Sync
+
+The `health-api`, `health-impl` and `health-shell` bundles expose the wellness features over the existing health records. The web app has the same features under **Daily Wellness**.
+
+```
+health:save 6500 450 75 7.5 1800
+health:save 7200 500 75 7.5 2000
+health:setgoals daily 7000 500 7.5 1800
+health:setgoals weekly 49000 3500 52.5 12600
+health:summary 7
+health:sync watch.csv
+health:synclog
+health:report 30 pdf wellness-30d.pdf
+```
+
+A second manual save for the same date updates that day's record. Device sync is simulated. It imports up to 366 rows (256 KB) per file and skips dates already logged, including repeated dates within the file. A malformed row rejects the entire batch.
+
+CSV example:
+
+```csv
+date,steps,calories,heartRate,sleep,water
+2026-12-24,7200,500,75,7.5,2000
+```
+
+JSON uses an array of objects with those same six fields. Use real calendar dates through today and set heart rate to 0 when unavailable. Weekly progress starts on Monday. Average trends compare logged days in the selected period with the preceding period of the same length. Alerts use the app's 60–100 BPM tracking range and flag the latest day in a run of at least three nights below six hours.
 
 ## Module 1: User Profile, Biometrics & Access Control
 

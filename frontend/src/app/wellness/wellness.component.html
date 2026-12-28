@@ -1,0 +1,207 @@
+<main class="min-h-screen bg-slate-50 px-4 py-6 text-slate-800 sm:px-8">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="text-2xl font-bold">Daily Wellness</h1>
+      <nav class="flex gap-4 text-sm font-medium text-indigo-700" aria-label="Wellness navigation">
+        <a routerLink="/dashboard" class="hover:underline">Dashboard</a>
+        <a routerLink="/history" class="hover:underline">History</a>
+      </nav>
+    </header>
+
+    @if (error) {
+      <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ error }}</p>
+    }
+    @if (message) {
+      <p role="status" class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ message }}</p>
+    }
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="mb-4 text-lg font-semibold">Daily record</h2>
+        <form (ngSubmit)="saveRecord()" #recordForm="ngForm">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="space-y-1 text-sm">
+              <span>Date</span>
+              <input type="date" name="date" [ngModel]="record.date" (ngModelChange)="selectDate($event)"
+                     [max]="today" required [class]="formClass">
+            </label>
+            <label class="space-y-1 text-sm">
+              <span>Heart rate (BPM)</span>
+              <input type="number" name="heartRate" [(ngModel)]="record.heartRate" min="0" max="250"
+                     step="1" required [class]="formClass" aria-describedby="heart-note">
+              <small id="heart-note" class="block text-slate-500">Enter 25–250 BPM, or 0 if unavailable.</small>
+            </label>
+            @for (metric of metrics; track metric.key) {
+              <label class="space-y-1 text-sm">
+                <span>{{ metric.label }}</span>
+                <input type="number" [name]="metric.key" [(ngModel)]="record[metric.key]" min="0"
+                       [max]="metric.max" [step]="metric.step" required [class]="formClass">
+              </label>
+            }
+          </div>
+          <button type="submit" [class]="buttonClass + ' mt-4'" [disabled]="recordForm.invalid || busy">Save record</button>
+        </form>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="mb-4 text-lg font-semibold">Personal goals</h2>
+        @if (goals; as goals) {
+          <form (ngSubmit)="saveGoals()" #goalForm="ngForm">
+            <div class="grid grid-cols-2 gap-4">
+              @for (period of periods; track period) {
+                <fieldset class="min-w-0 space-y-2">
+                  <legend class="mb-2 text-sm font-semibold capitalize">{{ period }}</legend>
+                  @for (metric of metrics; track metric.key) {
+                    <label class="block space-y-1 text-sm">
+                      <span>{{ metric.label }}</span>
+                      <input type="number" [name]="period + metric.key" [(ngModel)]="goals[period][metric.key]"
+                             [min]="metric.step" [max]="metric.max * (period === 'weekly' ? 7 : 1)"
+                             [step]="metric.step" required [class]="formClass">
+                    </label>
+                  }
+                </fieldset>
+              }
+            </div>
+            <button type="submit" [class]="buttonClass + ' mt-4'" [disabled]="goalForm.invalid || busy">Save goals</button>
+          </form>
+        }
+      </section>
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold">Wellness summary</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="summary-period" class="text-sm">Period</label>
+          <select id="summary-period" [ngModel]="days" (ngModelChange)="setPeriod($event)"
+                  class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option [ngValue]="7">7 days</option>
+            <option [ngValue]="30">30 days</option>
+          </select>
+          <button [class]="buttonClass" (click)="download('csv')" [disabled]="busy || loadingSummary || !summary">CSV</button>
+          <button [class]="buttonClass" (click)="download('pdf')" [disabled]="busy || loadingSummary || !summary">PDF</button>
+        </div>
+      </div>
+
+      @if (loadingSummary) {
+        <p role="status" class="mt-4 text-sm text-slate-500">Loading summary…</p>
+      }
+      @if (!loadingSummary && summary; as summary) {
+        <p class="mt-2 text-sm text-slate-500">{{ summary.from }} to {{ summary.through }} · {{ summary.records.length }} days logged</p>
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          @for (period of periods; track period) {
+            <div class="rounded-lg bg-slate-50 p-4">
+              <h3 class="mb-3 font-medium">
+                {{ period === 'daily' ? 'Today · ' + summary.dailyPercent + '% of goals' : 'This week · since Monday' }}
+              </h3>
+              @for (goal of summary[period]; track goal.metric) {
+                <div class="mb-3 last:mb-0">
+                  <div class="flex flex-wrap justify-between gap-x-2 text-sm">
+                    <span>{{ goal.metric }}</span>
+                    <span>{{ goal.actual | number:'1.0-1' }} / {{ goal.target | number:'1.0-1' }} {{ goal.unit }} · {{ goal.percent | number:'1.0-1' }}%</span>
+                  </div>
+                  <progress class="mt-1 h-2 w-full accent-indigo-600" [value]="goal.percent" max="100"
+                            [attr.aria-label]="goal.metric + ' ' + period + ' goal'"></progress>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          <div>
+            <h3 class="mb-2 font-medium">Current streaks</h3>
+            <dl class="grid grid-cols-3 gap-2 text-center text-sm">
+              @for (streak of [{ name: 'Steps', count: summary.streaks.steps }, { name: 'Sleep', count: summary.streaks.sleep }, { name: 'Water', count: summary.streaks.water }]; track streak.name) {
+                <div class="rounded-lg bg-indigo-50 p-3">
+                  <dt>{{ streak.name }}</dt>
+                  <dd class="font-semibold">{{ streak.count }} {{ streak.count === 1 ? 'day' : 'days' }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+          <div>
+            <h3 class="mb-2 font-medium">Wellness alerts</h3>
+            <ul class="space-y-2 text-sm">
+              @for (alert of summary.alerts; track alert.date + alert.message) {
+                <li class="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
+                  {{ alert.date }} · {{ alert.message }}
+                </li>
+              } @empty {
+                <li class="text-slate-500">No alerts in this period.</li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="mb-2 mt-5 font-medium">Trends</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead class="bg-slate-50">
+              <tr><th class="p-2">Metric</th><th class="p-2">Average</th><th class="p-2">Change vs previous period</th></tr>
+            </thead>
+            <tbody>
+              @for (trend of summary.trends; track trend.metric) {
+                <tr class="border-t border-slate-100">
+                  <td class="p-2">{{ trend.metric }}</td>
+                  <td class="p-2">{{ summary.records.length ? (trend.average | number:'1.0-1') + ' ' + trend.unit : '—' }}</td>
+                  <td class="p-2">{{ trend.changePercent === null ? '—' : (trend.changePercent | number:'1.0-1') + '%' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (summary.records.length) {
+          <details class="mt-5">
+            <summary class="cursor-pointer text-sm font-medium text-indigo-700">View daily records</summary>
+            <div class="mt-2 overflow-x-auto">
+              <table class="w-full border-collapse whitespace-nowrap text-left text-sm">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="p-2">Date</th><th class="p-2">Steps</th><th class="p-2">Calories (kcal)</th>
+                    <th class="p-2">Heart rate</th><th class="p-2">Sleep (h)</th><th class="p-2">Water (ml)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (record of summary.records; track record.date) {
+                    <tr class="border-t border-slate-100">
+                      <td class="p-2">
+                        <button type="button" class="text-indigo-700 underline" (click)="selectDate(record.date)"
+                                [attr.aria-label]="'Load ' + record.date + ' into the daily record form'">{{ record.date }}</button>
+                      </td>
+                      <td class="p-2">{{ record.steps }}</td><td class="p-2">{{ record.calories }}</td>
+                      <td class="p-2">{{ record.heartRate || '—' }}</td><td class="p-2">{{ record.sleep }}</td>
+                      <td class="p-2">{{ record.water }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      }
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="text-lg font-semibold">Simulated wearable sync</h2>
+      <p id="wearable-format" class="mt-2 text-sm text-slate-600">
+        Upload a CSV or a JSON array with <code class="break-words">date,steps,calories,heartRate,sleep,water</code>.
+        Use YYYY-MM-DD dates. Dates already logged are skipped.
+      </p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <input #wearable type="file" accept=".csv,.json" (change)="selectFile(wearable)"
+               aria-label="Wearable data file" aria-describedby="wearable-format" class="max-w-full text-sm">
+        <button [class]="buttonClass" (click)="importFile(wearable)" [disabled]="!file || busy">Import</button>
+      </div>
+      <h3 class="mb-2 mt-4 font-medium">Sync log</h3>
+      <ul class="space-y-1 text-sm text-slate-600">
+        @for (entry of logs; track $index) {
+          <li>{{ entry.at | date:'medium' }} · {{ entry.format }} · {{ entry.imported }} imported · {{ entry.skipped }} skipped</li>
+        } @empty {
+          <li>No imports yet.</li>
+        }
+      </ul>
+    </section>
+  </div>
+</main>
