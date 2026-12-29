@@ -29,6 +29,10 @@
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-api</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-impl</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>profile-shell</artifactId><version>${project.version}</version></dependency>
+        <!-- Module 3: Workout -->
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>workout-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>workout-impl</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>workout-shell</artifactId><version>${project.version}</version></dependency>
         <!-- Module 4: Nutrition -->
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>nutrition-api</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>nutrition-impl</artifactId><version>${project.version}</version></dependency>

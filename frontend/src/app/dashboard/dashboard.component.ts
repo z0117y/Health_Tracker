@@ -38,6 +38,10 @@ import { HealthRecord } from '../core/models/health.model';
             <i class="fas fa-apple-alt"></i>
             <span>Nutrition</span>
           </button>
+          <button (click)="router.navigate(['/workout'])" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
+            <i class="fas fa-dumbbell"></i>
+            <span>Workout</span>
+          </button>
           <button (click)="viewProfile()" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-lg font-medium mt-2 w-full">
             <i class="fas fa-user"></i>
             <span>My Profile</span>

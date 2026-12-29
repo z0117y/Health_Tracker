@@ -26,6 +26,10 @@
         <module>profile-api</module>
         <module>profile-impl</module>
         <module>profile-shell</module>
+        <!-- Module 3: Workout -->
+        <module>workout-api</module>
+        <module>workout-impl</module>
+        <module>workout-shell</module>
         <!-- Module 4: Nutrition -->
         <module>nutrition-api</module>
         <module>nutrition-impl</module>

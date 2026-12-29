@@ -132,6 +132,61 @@ ht:adminlogin admin@admin.com admin admin
 ht:audit aisyah
 ```
 
+## Module 3: Workout Planner & Exercise Progression
+
+| Bundle | What it holds |
+|---|---|
+| `workout-api` | `Exercise`, `Routine`, `WorkoutSession`... and the services `WorkoutService` and `WorkoutCalorieService` (calories burned on one day, for other modules). |
+| `workout-impl` | The rest day, calorie, progress and recommendation rules (copied from the Spring Boot `workout/logic` package) and `WorkoutServiceImpl`, with the same 25 exercises and 6 starter routines. |
+| `workout-shell` | `workout:*` commands. It only knows `workout-api`. |
+
+`AuthService` is required. `ProfileService` is optional: it gives the body weight, and without it you type the weight yourself.
+
+Demo in a freshly started Felix (type `workout:usage` for all commands):
+
+```
+ht:register Mei Tan mei@test.com pass123 pass123
+ht:register Ben Lim ben@test.com pass123 pass123
+ht:login mei@test.com pass123
+workout:exercises press
+workout:filter CHEST BEGINNER - 0
+workout:newroutine "Leg Days" BUILD_MUSCLE BEGINNER SATURDAY,SUNDAY
+workout:add MONDAY 12 3 10
+workout:add TUESDAY 11 3 10
+workout:save
+workout:confirm
+workout:routines
+workout:entry 2 3 10 60 20
+workout:log today
+workout:log today 68
+profile:setbio 160 68 2002-03-14 FEMALE LIGHT
+workout:entry 2 3 10 65 20
+workout:log today
+workout:progress 2
+workout:recommend BUILD_MUSCLE
+ht:adminlogin admin@admin.com admin admin
+ht:setrole 3 COACH
+ht:login ben@test.com pass123
+workout:newroutine "Coach Plan" STAY_FIT BEGINNER SUNDAY
+workout:add MONDAY 1 3 10
+workout:save
+workout:assign 8 2
+ht:adminlogin admin@admin.com admin admin
+ht:assign 2 3
+ht:login ben@test.com pass123
+workout:assign 8 2
+workout:assign 8 2
+workout:memberprogress 2 2
+```
+
+The first `workout:log today` asks for a body weight, because Mei has no profile yet. The first `workout:assign` is refused,
+because Mei is not Ben's member yet, and the last one because she already has the routine.
+
+To show bundles changing while the app runs, use `lb` to find the numbers:
+
+- `stop` the `profile-impl` bundle, log in as Mei and add an entry: `workout:log today` asks for the body weight, and `workout:log today 68` works. `start` it again. The body profile is empty then, because it was kept in memory.
+- `stop` the `workout-impl` bundle: every command says `WorkoutService is not available`. `start` it and the commands work again. Saved routines and sessions are lost, because they were kept in memory.
+
 ## Module 4: Nutrition
 
 | Bundle | What it holds |
