@@ -35,6 +35,10 @@
         <module>nutrition-impl</module>
         <module>nutrition-shell</module>
         <!-- Copies Felix and all bundles into the run folder. Keep this last. -->
+        <!-- Module 5: Wellness Class Booking -->
+        <module>booking-api</module>
+        <module>booking-impl</module>
+        <module>booking-shell</module>
         <module>distribution</module>
     </modules>
 

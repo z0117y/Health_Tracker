@@ -41,6 +41,10 @@
         <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.runtime</artifactId><version>1.1.6</version></dependency>
         <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.shell</artifactId><version>1.1.4</version></dependency>
         <dependency><groupId>org.apache.felix</groupId><artifactId>org.apache.felix.gogo.command</artifactId><version>1.1.2</version></dependency>
+        <!-- Module 5: Wellness Class Booking -->
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>booking-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>booking-impl</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.healthtracker.osgi</groupId><artifactId>booking-shell</artifactId><version>${project.version}</version></dependency>
     </dependencies>
 
     <build>

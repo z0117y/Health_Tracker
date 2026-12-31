@@ -19,6 +19,13 @@ import { MealPlanComponent } from './nutrition/meal-plan.component';
 import { NutritionSummaryComponent } from './nutrition/nutrition-summary.component';
 
 export const routes: Routes = [
+  {
+  path: 'booking',
+  loadComponent: () =>
+    import('./booking/booking.component')
+      .then(m => m.BookingComponent),
+  canActivate: [authGuard]
+},
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },

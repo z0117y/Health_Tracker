@@ -47,6 +47,7 @@ export class ProfileLayoutComponent {
       { path: '/profile/measurements', label: 'Measurements', icon: 'fa-weight' },
       { path: '/dashboard', label: 'Back to Dashboard', icon: 'fa-home' }
     ] : role === 'COACH' ? [
+      { path: '/booking', label: 'Wellness Booking',icon: 'fa-calendar-alt'},
       { path: '/profile', label: 'My Members', icon: 'fa-users' },
       { path: '/nutrition/summary', label: 'Nutrition Summary', icon: 'fa-chart-pie' },
       { path: '/dashboard', label: 'Dashboard', icon: 'fa-home' }
