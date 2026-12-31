@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.healthtracker.osgi</groupId>
+        <artifactId>healthtracker-osgi</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>booking-api</artifactId>
+    <packaging>bundle</packaging>
+    <name>Health Tracker - Booking API</name>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <Export-Package>
+                            com.healthtracker.osgi.booking.api
+                        </Export-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
